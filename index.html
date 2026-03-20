@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Michigan Wolverines</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background-color: #00274C; font-family: 'Georgia', serif; color: #fff; min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
+  header { width: 100%; background: #00274C; border-bottom: 6px solid #FFCB05; padding: 36px 20px 24px; text-align: center; }
+  .block-m { font-size: 72px; font-weight: 900; color: #FFCB05; letter-spacing: -2px; line-height: 1; font-family: 'Arial Black', sans-serif; }
+  header h1 { font-size: 2.6rem; color: #FFCB05; font-family: 'Arial Black', sans-serif; letter-spacing: 2px; text-transform: uppercase; margin-top: 8px; }
+  header p { margin-top: 8px; font-size: 1.1rem; color: #cce0f5; letter-spacing: 3px; text-transform: uppercase; }
+  .maize-bar { width: 100%; height: 8px; background: #FFCB05; }
+  main { width: 100%; max-width: 640px; padding: 40px 20px; display: flex; flex-direction: column; align-items: center; gap: 32px; }
+  .card { background: #00203e; border: 2px solid #FFCB05; border-radius: 12px; padding: 32px 28px; width: 100%; text-align: center; box-shadow: 0 8px 32px #0006; }
+  .card h2, .players-table-card h2 { font-size: 1.3rem; color: #FFCB05; font-family: 'Arial Black', sans-serif; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 18px; text-align: center; }
+  .input-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  input[type="text"] { flex: 1; min-width: 180px; padding: 12px 16px; border-radius: 6px; border: 2px solid #FFCB05; background: #001a36; color: #fff; font-size: 1rem; outline: none; }
+  input[type="text"]::placeholder { color: #7aa3c0; }
+  input[type="text"]:focus { border-color: #fff; }
+  button { padding: 12px 24px; background: #FFCB05; color: #00274C; font-size: 1rem; font-weight: 900; font-family: 'Arial Black', sans-serif; border: none; border-radius: 6px; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; transition: background 0.2s, transform 0.1s; }
+  button:hover { background: #ffe040; transform: scale(1.03); }
+  #result { display: none; margin-top: 22px; border-radius: 8px; padding: 18px 20px; text-align: center; }
+  .stats-bar { display: flex; justify-content: space-around; width: 100%; gap: 12px; flex-wrap: wrap; }
+  .stat { background: #00203e; border: 2px solid #FFCB05; border-radius: 10px; padding: 18px 12px; text-align: center; flex: 1; min-width: 120px; }
+  .stat-num { font-size: 2rem; font-weight: 900; color: #FFCB05; font-family: 'Arial Black', sans-serif; }
+  .stat-label { font-size: 0.72rem; color: #cce0f5; text-transform: uppercase; letter-spacing: 1px; margin-top: 5px; }
+  .players-table-card { background: #00203e; border: 2px solid #FFCB05; border-radius: 12px; padding: 28px; width: 100%; box-shadow: 0 8px 32px #0006; }
+  table { width: 100%; border-collapse: collapse; }
+  thead tr { background: #FFCB05; color: #00274C; }
+  thead th { padding: 10px 14px; font-family: 'Arial Black', sans-serif; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; text-align: left; }
+  tbody tr { border-bottom: 1px solid #0a3a5c; transition: background 0.15s; }
+  tbody tr:hover { background: #002f52; }
+  tbody td { padding: 10px 14px; font-size: 0.95rem; color: #e8f4ff; }
+  .empty-row td { text-align: center; color: #7aa3c0; font-style: italic; padding: 20px; }
+  footer { margin-top: auto; padding: 20px; text-align: center; color: #7aa3c0; font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="block-m">M</div>
+  <h1>Michigan Wolverines</h1>
+  <p>The Victors — Ann Arbor, Michigan</p>
+</header>
+<div class="maize-bar"></div>
+
+<main>
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-num">11</div><div class="stat-label">National Titles</div></div>
+    <div class="stat"><div class="stat-num">3</div><div class="stat-label">Heisman Winners</div></div>
+    <div class="stat"><div class="stat-num">1879</div><div class="stat-label">Founded</div></div>
+  </div>
+
+  <div class="card">
+    <h2>🏈 Who's Your Favorite Wolverine?</h2>
+    <div class="input-row">
+      <input type="text" id="playerInput" placeholder="Enter player name..." maxlength="50" />
+      <button onclick="submitPlayer()">Go Blue!</button>
+    </div>
+    <div id="result"></div>
+  </div>
+
+  <div class="players-table-card">
+    <h2>🏟️ Wolverines Roster</h2>
+    <table>
+      <thead><tr><th>#</th><th>Player Name</th></tr></thead>
+      <tbody id="playersBody">
+        <tr class="empty-row"><td colspan="2">Loading players...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+
+<footer>Go Blue! &nbsp;·&nbsp; University of Michigan Athletics</footer>
+
+<script>
+  const TURSO_URL = 'https://risa-kkideckel.aws-us-east-2.turso.io/v2/pipeline';
+  const TURSO_TOKEN = 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3NzQwMTQ1NDYsImlkIjoiMDE5ZDBiNTQtMjIwMS03M2E1LWEyYmItNjExNTljOTU4ZDRhIiwicmlkIjoiNTUyYTRlMjYtYjUxNy00MGE3LTg0NzAtYzJlNTlkYTAzYmM1In0.gu8LIdHduO3fCvcRGAIEfAvBu1FyMTyoyH0LwwrfycInaNgDHqtTGBwNcBauDGb_uunqHma0-sdkkfuWdbS7Ag';
+
+  async function tursoQuery(statements) {
+    const res = await fetch(TURSO_URL, {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + TURSO_TOKEN,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ requests: statements.map(s => ({ type: 'execute', stmt: s })).concat([{ type: 'close' }]) })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }
+
+  function showResult(msg, ok) {
+    const el = document.getElementById('result');
+    el.style.display = 'block';
+    el.style.background = ok ? '#FFCB05' : '#c0392b';
+    el.style.color = ok ? '#00274C' : '#fff';
+    el.innerHTML = msg;
+  }
+
+  async function initTable() {
+    await tursoQuery([{
+      sql: 'CREATE TABLE IF NOT EXISTS players (id INTEGER PRIMARY KEY AUTOINCREMENT, playername TEXT NOT NULL)'
+    }]);
+  }
+
+  async function fetchPlayers() {
+    const tbody = document.getElementById('playersBody');
+    try {
+      const data = await tursoQuery([{ sql: "SELECT * FROM players ORDER BY id DESC" }]);
+      const rows = data.results?.[0]?.response?.result?.rows || [];
+      if (!rows.length) {
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="2">No players added yet. Be the first!</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map((r, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${r[1]?.value || '—'}</td>
+        </tr>`).join('');
+    } catch (e) {
+      tbody.innerHTML = '<tr class="empty-row"><td colspan="2">❌ ' + e.message + '</td></tr>';
+    }
+  }
+
+  async function submitPlayer() {
+    const input = document.getElementById('playerInput');
+    const val = input.value.trim();
+    if (!val) { showResult('⚠️ Please enter a player name!', false); return; }
+    showResult('⏳ Saving...', true);
+    try {
+      await tursoQuery([{ sql: 'INSERT INTO players (playername) VALUES (?)', args: [{ type: 'text', value: val }] }]);
+      showResult(
+        '🏆 <strong>' + val + '</strong> added to the roster! Go Blue! 〽️' +
+        '<span style="display:block;margin-top:10px;font-size:1.1rem;font-weight:900;">✅ Data Submitted</span>',
+        true
+      );
+      input.value = '';
+      fetchPlayers();
+    } catch (e) {
+      showResult('❌ Error: ' + e.message, false);
+    }
+  }
+
+  document.getElementById('playerInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') submitPlayer();
+  });
+
+  initTable().then(fetchPlayers);
+</script>
+</body>
+</html>
